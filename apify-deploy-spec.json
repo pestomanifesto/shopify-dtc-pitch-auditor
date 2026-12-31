@@ -1,10 +1,10 @@
 {
   "name": "shopify-dtc-pitch-auditor",
-  "title": "Shopify DTC & Hemp Brand Pitch Auditor (Revenue Leaks, Tech Stack & COA Signals)",
-  "description": "High-margin Clay, n8n & agency enrichment Actor. Audits Shopify DTC, Hemp/THCA, and Supplement brands via pure HTTP for out-of-stock rates, 35+ MarTech/ad-pixel tools, revenue leaks, COA compliance gaps, public contacts, 0-100 pitch score, and evidence-grounded cold-email hooks.",
-  "seoTitle": "Shopify Store Tech Stack, Out-of-Stock & Revenue Leak Auditor API (Clay & n8n)",
-  "seoDescription": "Audit Shopify DTC & Hemp brands for Klaviyo/Recharge/pixel gaps, live /products.json out-of-stock rates, manual PDF COA compliance gaps, public contacts, and evidence-grounded cold-email hooks.",
-  "categories": ["ECOMMERCE", "LEAD_GENERATION", "MARKETING", "AUTOMATION"],
+  "title": "Shopify DTC & Hemp Pitch Auditor (Leaks, Stack & COAs)",
+  "description": "High-margin Clay, n8n & agency enrichment Actor. Audits Shopify DTC, Hemp/THCA & Supplement stores via pure HTTP for /products.json out-of-stock rates, 35+ MarTech/pixel tools, revenue leaks, COA compliance gaps, contacts, 0-100 pitch score & cold-email hooks.",
+  "seoTitle": "Shopify Store Tech Stack & Revenue Leak Auditor (Clay)",
+  "seoDescription": "Audit Shopify DTC & Hemp stores for Klaviyo/Recharge gaps, /products.json out-of-stock rates, manual PDF COAs & cold-email hooks.",
+  "categories": ["ECOMMERCE", "LEAD_GENERATION", "MARKETING"],
   "gitRepoUrl": "https://github.com/pestomanifesto/shopify-dtc-pitch-auditor",
   "gitBranchName": "main",
   "versionNumber": "1.0",
@@ -59,7 +59,7 @@
   "exampleTasks": [
     {
       "name": "audit-hemp-thca-shopify-brand-leaks",
-      "title": "Audit Hemp/THCA Shopify Brand for Revenue Leaks & Manual PDF COAs",
+      "title": "Audit Hemp/THCA Shopify Store for Leaks & Manual PDF COAs",
       "description": "Detect active Meta/TikTok ad pixels running without Klaviyo/SMS, high variant out-of-stock rates, missing subscriptions, and manual PDF COAs to generate a ready-to-send cold-email hook.",
       "input": {
         "stores": [
@@ -74,7 +74,7 @@
     },
     {
       "name": "clay-dtc-retention-agency-audit",
-      "title": "Clay DTC Agency Enrichment — Paid Ads Without Klaviyo / Recharge",
+      "title": "Clay DTC Agency Audit — Paid Ads Without Klaviyo/Recharge",
       "description": "Audit a batch of Shopify DTC domains for paid ad pixels running without Email/SMS capture or consumable subscription apps.",
       "input": {
         "domains": ["allbirds.com", "gymshark.com"],

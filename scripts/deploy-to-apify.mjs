@@ -97,8 +97,8 @@ async function waitForRun(runId) {
     throw new Error(`Timed out waiting for run ${runId}`);
 }
 
-function buildActorPayload() {
-    return {
+function buildActorPayload(includeVersions = true) {
+    const payload = {
         name: spec.name,
         title: spec.title,
         description: spec.description,
@@ -106,21 +106,24 @@ function buildActorPayload() {
         seoDescription: spec.seoDescription,
         categories: spec.categories,
         defaultRunOptions: spec.defaultRunOptions,
-        versions: [
+    };
+    if (includeVersions) {
+        payload.versions = [
             {
                 versionNumber: spec.versionNumber ?? '1.0',
                 sourceType: 'GIT_REPO',
                 gitRepoUrl: `${spec.gitRepoUrl}#${spec.gitBranchName ?? 'main'}`,
                 buildTag: 'latest',
             },
-        ],
-    };
+        ];
+    }
+    return payload;
 }
 
 if (dryRun) {
     console.log('[DRY RUN] Validated apify-deploy-spec.json successfully:');
     console.log(JSON.stringify({
-        actorPayload: buildActorPayload(),
+        actorPayload: buildActorPayload(true),
         smokeTestsCount: spec.smokeTests?.length ?? 0,
         exampleTasksCount: spec.exampleTasks?.length ?? 0,
         publishRequested: shouldPublish,
@@ -143,27 +146,35 @@ async function main() {
 
     const actorSlug = `${username}~${spec.name}`;
     let actor = null;
+    let buildVersion = spec.versionNumber ?? '1.0';
     try {
         const existing = await apifyFetch(`/actors/${actorSlug}`);
         actor = existing.data;
-        console.log(`Found existing Actor ${actorSlug} (${actor.id}) — updating metadata & repo link...`);
+        const existingVersions = Array.isArray(actor.versions) ? actor.versions : [];
+        if (existingVersions.length > 0 && existingVersions[0].versionNumber) {
+            buildVersion = existingVersions[0].versionNumber;
+        }
+        console.log(`Found existing Actor ${actorSlug} (${actor.id}, v${buildVersion}) — updating metadata while preserving versions & webhooks...`);
         const updated = await apifyFetch(`/actors/${actor.id}`, {
             method: 'PUT',
-            body: buildActorPayload(),
+            body: buildActorPayload(existingVersions.length === 0),
         });
         actor = updated.data;
     } catch (err) {
         if (err.status !== 404) throw err;
-        console.log(`Creating new Actor ${actorSlug} linked to ${spec.gitRepoUrl}...`);
+        console.log(`Creating new private Actor ${actorSlug} linked to ${spec.gitRepoUrl}...`);
         const created = await apifyFetch('/actors', {
             method: 'POST',
-            body: buildActorPayload(),
+            body: {
+                ...buildActorPayload(true),
+                isPublic: false,
+            },
         });
         actor = created.data;
     }
 
-    console.log(`Triggering Apify Cloud build for ${actorSlug} (v${spec.versionNumber ?? '1.0'})...`);
-    const buildStart = await apifyFetch(`/actors/${actor.id}/builds?version=${encodeURIComponent(spec.versionNumber ?? '1.0')}&tag=latest`, {
+    console.log(`Triggering Apify Cloud build for ${actorSlug} (v${buildVersion})...`);
+    const buildStart = await apifyFetch(`/actors/${actor.id}/builds?version=${encodeURIComponent(buildVersion)}&tag=latest`, {
         method: 'POST',
     });
     const build = await waitForBuild(actor.id, buildStart.data.id);
