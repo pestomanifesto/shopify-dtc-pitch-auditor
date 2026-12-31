@@ -1,0 +1,9 @@
+node_modules
+dist
+storage
+.git
+n8n-workflows
+scripts
+clay-recipe.json
+apify-deploy-spec.json
+*.md

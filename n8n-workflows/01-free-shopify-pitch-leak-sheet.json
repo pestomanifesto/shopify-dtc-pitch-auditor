@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "name": "Shopify DTC Pitch Auditor -> Google Sheets & Hot Lead Alert [n8n 3.0]",
+  "tags": [
+    { "name": "shopify" },
+    { "name": "lead-generation" },
+    { "name": "clay" },
+    { "name": "dtc-agency" },
+    { "name": "apify" },
+    { "name": "n8n-3.0" }
+  ],
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shopify DTC Pitch Auditor -> Sheets & Hot Lead Alert [n8n 3.0]\n\n### How it works\nAccepts a domain (or list of domains) via Webhook, calls `pestomanifesto~shopify-dtc-pitch-auditor` on Apify to audit live `/products.json` OOS rates, 35+ MarTech/pixel tools, and revenue leaks, logs every audited brand to Google Sheets, and emails sales immediately for `HOT` leads (Pitch Score >= 65) with an evidence-grounded cold-email hook.",
+        "width": 440,
+        "height": 360
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-420, 180],
+      "id": "pitch-wf1-note",
+      "name": "Workflow Overview"
+    },
+    {
+      "id": "pitch-wf1-webhook",
+      "name": "Incoming Store Domains Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 320],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shopify-pitch-audit",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "pitch-wf1-prepare",
+      "name": "Prepare Apify Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [380, 320],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\nconst domains = Array.isArray(body.domains)\n  ? body.domains\n  : (body.domain ? [body.domain] : []);\nreturn [{\n  json: {\n    domains,\n    targetVertical: body.targetVertical || 'all',\n    checkCoaPages: body.checkCoaPages !== false,\n    includeProductsSample: true\n  }\n}];"
+      }
+    },
+    {
+      "id": "pitch-wf1-apify",
+      "name": "Audit Stores via Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 320],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/pestomanifesto~shopify-dtc-pitch-auditor/run-sync-get-dataset-items?timeout=120",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_APIFY_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 130000
+        }
+      }
+    },
+    {
+      "id": "pitch-wf1-sheets",
+      "name": "Append to Agency Pipeline Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [920, 320],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Shopify_Pitch_Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "pitch-wf1-if-hot",
+      "name": "Is HOT Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1180, 320],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-hot",
+              "leftValue": "={{ $json.pitchPriority }}",
+              "rightValue": "HOT",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pitch-wf1-notify",
+      "name": "Send Hot Lead Digest (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1460, 240],
+      "parameters": {
+        "sendTo": "sales@youragency.com",
+        "subject": "=[HOT SHOPIFY LEAD {{ $json.agencyPitchScore }}/100] {{ $json.brandName }} ({{ $json.domain }})",
+        "emailType": "text",
+        "message": "=New HOT Shopify DTC lead audited:\n\nBrand: {{ $json.brandName }}\nDomain: {{ $json.domain }}\nVertical: {{ $json.inferredVertical }}\nPitch Score: {{ $json.agencyPitchScore }}/100\nTop Leak: {{ $json.topLeakCode }}\nAll Leaks: {{ $json.leakCodesSummary }}\nOOS Rate: {{ $json.outOfStockRatePercent }}%\nDetected Stack: {{ $json.detectedStackSummary }}\nPublic Email: {{ $json.primaryEmail }}\n\nReady-to-Send Hook:\n{{ $json.coldEmailHook }}"
+      }
+    }
+  ],
+  "connections": {
+    "Incoming Store Domains Webhook": {
+      "main": [[{ "node": "Prepare Apify Payload", "type": "main", "index": 0 }]]
+    },
+    "Prepare Apify Payload": {
+      "main": [[{ "node": "Audit Stores via Apify", "type": "main", "index": 0 }]]
+    },
+    "Audit Stores via Apify": {
+      "main": [[{ "node": "Append to Agency Pipeline Sheet", "type": "main", "index": 0 }]]
+    },
+    "Append to Agency Pipeline Sheet": {
+      "main": [[{ "node": "Is HOT Lead?", "type": "main", "index": 0 }]]
+    },
+    "Is HOT Lead?": {
+      "main": [[{ "node": "Send Hot Lead Digest (Gmail)", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

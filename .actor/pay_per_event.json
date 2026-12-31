@@ -1,0 +1,12 @@
+{
+  "apify-actor-start": {
+    "eventTitle": "Actor Run Start",
+    "eventDescription": "Nominal Apify platform start event charged once per Actor run.",
+    "eventPriceUsd": 0.00005
+  },
+  "store-audited": {
+    "eventTitle": "Shopify DTC Store Audited",
+    "eventDescription": "Charged once per successfully fetched and audited storefront (catalog OOS metrics, 35+ MarTech/pixel tools, revenue leaks, COA compliance signals, contacts, pitch score & cold-email hook). Unreachable, password-protected, Cloudflare-blocked, or SSRF-rejected domains are NEVER billed.",
+    "eventPriceUsd": 0.025
+  }
+}

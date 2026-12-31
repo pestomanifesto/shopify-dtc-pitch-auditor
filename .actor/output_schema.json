@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Shopify DTC & Hemp Brand Pitch Auditor Output",
+  "description": "Per-store Shopify pitch audit dataset including pitch score, priority tier, revenue leaks, out-of-stock catalog metrics, 35+ MarTech/pixel tools, hemp/supplement COA signals, public contacts, and evidence-grounded cold-email hook.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Audited Stores Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run Audit Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/AUDIT_SUMMARY"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "name": "Hemp & THCA Shopify COA Prospect Finder (Finds Brands Using Manual PDF COAs) [n8n 3.0]",
+  "tags": [
+    { "name": "hemp" },
+    { "name": "cannabis" },
+    { "name": "shopify" },
+    { "name": "coa" },
+    { "name": "lead-generation" },
+    { "name": "apify" },
+    { "name": "n8n-3.0" }
+  ],
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Hemp & THCA Shopify COA Prospect Finder [n8n 3.0]\n\n### Dual-Use Growth Engine\nAudits a batch of Hemp/THCA/CBD Shopify store domains with `targetVertical: \"hemp_thca_cbd\"` and `checkCoaPages: true`. Filters specifically for warm brands that either:\n- Host raw manual PDF COAs (`manualPdfCoaCount > 0` without official lab portal embed), OR\n- Lack a public COA hub (`HEMP_MISSING_COA_HUB`).\n\nAppends qualified Hemp compliance prospects + their discovered PDF COA links directly to Google Sheets so you can pitch automated COA extraction & QR anti-fraud verification.",
+        "width": 460,
+        "height": 420
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-440, 180],
+      "id": "hemp-wf2-note",
+      "name": "Growth Loop Overview"
+    },
+    {
+      "id": "hemp-wf2-webhook",
+      "name": "Hemp Domain List Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 320],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hemp-coa-prospects",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "hemp-wf2-apify",
+      "name": "Audit Hemp Stores via Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 320],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/pestomanifesto~shopify-dtc-pitch-auditor/run-sync-get-dataset-items?timeout=150",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_APIFY_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.body?.domains || $json.domains || [], targetVertical: 'hemp_thca_cbd', checkCoaPages: true, includeProductsSample: true }) }}",
+        "options": {
+          "timeout": 160000
+        }
+      }
+    },
+    {
+      "id": "hemp-wf2-filter",
+      "name": "Filter Hemp COA Buyers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 320],
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst qualified = [];\nfor (const item of items) {\n  const d = item.json;\n  const isHemp = d.inferredVertical === 'hemp_thca_cbd';\n  const needsCoaAutomation = (d.manualPdfCoaCount || 0) > 0 || !d.hasCoaHub;\n  if (isHemp && needsCoaAutomation && d.auditStatus === 'AUDITED') {\n    qualified.push({\n      json: {\n        domain: d.domain,\n        brandName: d.brandName,\n        pitchScore: d.agencyPitchScore,\n        manualPdfCoaCount: d.manualPdfCoaCount,\n        hasCoaHub: d.hasCoaHub,\n        coaHubUrl: d.coaHubUrl || '',\n        sampleCoaPdfUrl: d.complianceSignals?.sampleCoaPdfUrls?.[0] || '',\n        hasAgeGate: d.hasAgeGate,\n        outOfStockRatePercent: d.outOfStockRatePercent,\n        primaryEmail: d.primaryEmail || '',\n        instagram: d.contacts?.socials?.instagram || '',\n        coldEmailHook: d.coldEmailHook\n      }\n    });\n  }\n}\nreturn qualified;"
+      }
+    },
+    {
+      "id": "hemp-wf2-sheets",
+      "name": "Log Hemp COA Prospects",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [960, 320],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Hemp_COA_Prospects"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Hemp Domain List Webhook": {
+      "main": [[{ "node": "Audit Hemp Stores via Apify", "type": "main", "index": 0 }]]
+    },
+    "Audit Hemp Stores via Apify": {
+      "main": [[{ "node": "Filter Hemp COA Buyers", "type": "main", "index": 0 }]]
+    },
+    "Filter Hemp COA Buyers": {
+      "main": [[{ "node": "Log Hemp COA Prospects", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

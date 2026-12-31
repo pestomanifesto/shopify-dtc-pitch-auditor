@@ -1,0 +1,103 @@
+{
+  "name": "shopify-dtc-pitch-auditor",
+  "title": "Shopify DTC & Hemp Brand Pitch Auditor (Revenue Leaks, Tech Stack & COA Signals)",
+  "description": "High-margin Clay, n8n & agency enrichment Actor. Audits Shopify DTC, Hemp/THCA, and Supplement brands via pure HTTP for out-of-stock rates, 35+ MarTech/ad-pixel tools, revenue leaks, COA compliance gaps, public contacts, 0-100 pitch score, and evidence-grounded cold-email hooks.",
+  "seoTitle": "Shopify Store Tech Stack, Out-of-Stock & Revenue Leak Auditor API (Clay & n8n)",
+  "seoDescription": "Audit Shopify DTC & Hemp brands for Klaviyo/Recharge/pixel gaps, live /products.json out-of-stock rates, manual PDF COA compliance gaps, public contacts, and evidence-grounded cold-email hooks.",
+  "categories": ["ECOMMERCE", "LEAD_GENERATION", "MARKETING", "AUTOMATION"],
+  "gitRepoUrl": "https://github.com/pestomanifesto/shopify-dtc-pitch-auditor",
+  "gitBranchName": "main",
+  "versionNumber": "1.0",
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 300,
+    "memoryMbytes": 256
+  },
+  "pricing": {
+    "pricingModel": "PAY_PER_EVENT",
+    "minMaxTotalChargeUsd": 0.05,
+    "eventsFile": ".actor/pay_per_event.json"
+  },
+  "smokeTests": [
+    {
+      "name": "Positive inline Shopify Hemp DTC revenue-leak audit",
+      "input": {
+        "stores": [
+          {
+            "domain": "smoke-peakhemp.example.com",
+            "brandName": "Peak Leaf Hemp Co.",
+            "inlineHtml": "<!doctype html><html><head><title>Peak Leaf Hemp Co.</title><meta name=\"description\" content=\"Lab-tested THCA flower and gummies.\"><script>window.Shopify={shop:'peak-leaf.myshopify.com',currency:{active:'USD'},theme:{name:'Dawn'}};</script><script src=\"https://connect.facebook.net/en_US/fbevents.js\"></script></head><body><a href=\"https://cdn.shopify.com/s/files/1/0555/files/sour-diesel-coa.pdf\">Sour Diesel COA</a><p>hello@peakleaf.example.com</p><p>0.3% Delta-9 THC 2018 Farm Bill</p></body></html>",
+            "inlineProductsJson": "{\"products\":[{\"id\":1,\"title\":\"Sour Diesel THCA Flower\",\"handle\":\"sour-diesel\",\"product_type\":\"THCA Flower\",\"tags\":[\"thca\",\"hemp\"],\"variants\":[{\"id\":1,\"title\":\"3.5g\",\"price\":\"40.00\",\"available\":true},{\"id\":2,\"title\":\"7g\",\"price\":\"75.00\",\"available\":false},{\"id\":3,\"title\":\"14g\",\"price\":\"140.00\",\"available\":false}]}]}"
+          }
+        ]
+      },
+      "expect": {
+        "minItems": 1,
+        "firstItemFieldEquals": {
+          "auditStatus": "AUDITED",
+          "isShopify": true,
+          "inferredVertical": "hemp_thca_cbd",
+          "pitchPriority": "HOT",
+          "topLeakCode": "RUNNING_ADS_WITHOUT_EMAIL_SMS"
+        }
+      }
+    },
+    {
+      "name": "Negative SSRF localhost guard (must not bill)",
+      "input": {
+        "domains": ["http://127.0.0.1"]
+      },
+      "expect": {
+        "minItems": 1,
+        "firstItemFieldEquals": {
+          "auditStatus": "SSRF_BLOCKED",
+          "billed": false
+        }
+      }
+    }
+  ],
+  "exampleTasks": [
+    {
+      "name": "audit-hemp-thca-shopify-brand-leaks",
+      "title": "Audit Hemp/THCA Shopify Brand for Revenue Leaks & Manual PDF COAs",
+      "description": "Detect active Meta/TikTok ad pixels running without Klaviyo/SMS, high variant out-of-stock rates, missing subscriptions, and manual PDF COAs to generate a ready-to-send cold-email hook.",
+      "input": {
+        "stores": [
+          {
+            "domain": "demo-peakhemp.example.com",
+            "brandName": "Peak Leaf Hemp Co.",
+            "inlineHtml": "<!doctype html><html><head><title>Peak Leaf Hemp Co. — THCA Flower</title><meta name=\"description\" content=\"Farm Bill compliant THCA flower and gummies.\"><script>window.Shopify={shop:'peak-leaf-hemp.myshopify.com',currency:{active:'USD'},theme:{name:'Dawn'}};</script><script src=\"https://connect.facebook.net/en_US/fbevents.js\"></script><script src=\"https://analytics.tiktok.com/i18n/pixel/events.js\"></script></head><body><a href=\"/pages/lab-results\">Lab Results</a><a href=\"https://cdn.shopify.com/s/files/1/0555/files/sour-diesel-coa-2026.pdf\">Sour Diesel COA PDF</a><a href=\"https://cdn.shopify.com/s/files/1/0555/files/blue-dream-coa-2026.pdf\">Blue Dream COA PDF</a><footer>hello@peakleafhemp.example.com | 2018 Farm Bill <0.3% Delta-9 THC</footer></body></html>",
+            "inlineProductsJson": "{\"products\":[{\"id\":101,\"title\":\"Sour Diesel THCA Flower 3.5g\",\"handle\":\"sour-diesel-thca\",\"product_type\":\"THCA Flower\",\"tags\":[\"thca\",\"hemp\"],\"updated_at\":\"2026-12-20T14:00:00Z\",\"variants\":[{\"id\":1,\"title\":\"3.5g\",\"price\":\"42.00\",\"available\":true},{\"id\":2,\"title\":\"7g\",\"price\":\"78.00\",\"available\":false},{\"id\":3,\"title\":\"14g\",\"price\":\"140.00\",\"available\":false}]}]}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clay-dtc-retention-agency-audit",
+      "title": "Clay DTC Agency Enrichment — Paid Ads Without Klaviyo / Recharge",
+      "description": "Audit a batch of Shopify DTC domains for paid ad pixels running without Email/SMS capture or consumable subscription apps.",
+      "input": {
+        "domains": ["allbirds.com", "gymshark.com"],
+        "targetVertical": "all",
+        "checkCoaPages": false,
+        "includeProductsSample": true
+      }
+    },
+    {
+      "name": "supplement-brand-subscription-gap-audit",
+      "title": "Find Supplement & Wellness Brands Missing Subscribe-and-Save",
+      "description": "Score Shopify supplement brands for out-of-stock rates, missing Recharge/Skio subscriptions, FDA disclaimers, and reviews widgets.",
+      "input": {
+        "stores": [
+          {
+            "domain": "demo-electrolytes.example.com",
+            "brandName": "HydraPeak Supplements",
+            "inlineHtml": "<!doctype html><html><head><title>HydraPeak Electrolytes & Collagen Supplements</title><script>window.Shopify={shop:'hydrapeak.myshopify.com',currency:{active:'USD'},theme:{name:'Refresh'}};</script><script src=\"https://connect.facebook.net/en_US/fbevents.js\"></script></head><body><h1>Daily Hydration Electrolytes & Creatine Supplement</h1><p>support@hydrapeak.example.com</p></body></html>",
+            "inlineProductsJson": "{\"products\":[{\"id\":201,\"title\":\"Daily Electrolyte Powder 30-Serv\",\"handle\":\"electrolyte-powder\",\"product_type\":\"Supplements\",\"tags\":[\"electrolyte\",\"supplement\"],\"variants\":[{\"id\":1,\"title\":\"Citrus\",\"price\":\"39.00\",\"available\":true},{\"id\":2,\"title\":\"Berry\",\"price\":\"39.00\",\"available\":false},{\"id\":3,\"title\":\"Mango\",\"price\":\"39.00\",\"available\":false}]}]}"
+          }
+        ],
+        "targetVertical": "supplements_wellness"
+      }
+    }
+  ]
+}

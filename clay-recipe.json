@@ -1,0 +1,41 @@
+{
+  "name": "Clay Enrichment Recipe — Shopify DTC & Hemp Revenue Leak Auditor",
+  "actor": "pestomanifesto~shopify-dtc-pitch-auditor",
+  "endpoint": "https://api.apify.com/v2/actors/pestomanifesto~shopify-dtc-pitch-auditor/run-sync-get-dataset-items?timeout=90",
+  "method": "POST",
+  "headers": {
+    "Authorization": "Bearer {{APIFY_TOKEN}}",
+    "Content-Type": "application/json"
+  },
+  "bodyTemplate": {
+    "stores": [
+      {
+        "domain": "{{Website / Domain}}",
+        "brandName": "{{Company Name}}",
+        "contactName": "{{First Name}}",
+        "crmRecordId": "{{Row ID}}"
+      }
+    ],
+    "checkCoaPages": true,
+    "includeProductsSample": true
+  },
+  "recommendedClayColumns": [
+    { "clayColumn": "Audit Status", "jsonPath": "[0].auditStatus" },
+    { "clayColumn": "Is Shopify", "jsonPath": "[0].isShopify" },
+    { "clayColumn": "Vertical", "jsonPath": "[0].inferredVertical" },
+    { "clayColumn": "Pitch Score (0-100)", "jsonPath": "[0].agencyPitchScore" },
+    { "clayColumn": "Priority", "jsonPath": "[0].pitchPriority" },
+    { "clayColumn": "Top Revenue Leak", "jsonPath": "[0].topLeakCode" },
+    { "clayColumn": "All Leaks", "jsonPath": "[0].leakCodesSummary" },
+    { "clayColumn": "OOS Rate %", "jsonPath": "[0].outOfStockRatePercent" },
+    { "clayColumn": "Products Sampled", "jsonPath": "[0].totalProductsSampled" },
+    { "clayColumn": "Avg Price ($)", "jsonPath": "[0].priceAvg" },
+    { "clayColumn": "Running Paid Ads", "jsonPath": "[0].isRunningPaidAds" },
+    { "clayColumn": "Has Email/SMS", "jsonPath": "[0].hasEmailSms" },
+    { "clayColumn": "Has Subscriptions", "jsonPath": "[0].hasSubscriptions" },
+    { "clayColumn": "Manual PDF COAs", "jsonPath": "[0].manualPdfCoaCount" },
+    { "clayColumn": "Detected Stack", "jsonPath": "[0].detectedStackSummary" },
+    { "clayColumn": "Public Email", "jsonPath": "[0].primaryEmail" },
+    { "clayColumn": "Cold Email Hook", "jsonPath": "[0].coldEmailHook" }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "agency_pitch_overview": {
+      "title": "Agency Pitch Overview (Clay Ready)",
+      "transformation": {
+        "fields": [
+          "domain",
+          "brandName",
+          "auditStatus",
+          "isShopify",
+          "inferredVertical",
+          "agencyPitchScore",
+          "pitchPriority",
+          "topLeakCode",
+          "outOfStockRatePercent",
+          "primaryEmail",
+          "coldEmailHook"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "brandName": { "label": "Brand", "format": "text" },
+          "auditStatus": { "label": "Status", "format": "text" },
+          "isShopify": { "label": "Shopify?", "format": "boolean" },
+          "inferredVertical": { "label": "Vertical", "format": "text" },
+          "agencyPitchScore": { "label": "Pitch Score (0-100)", "format": "number" },
+          "pitchPriority": { "label": "Priority", "format": "text" },
+          "topLeakCode": { "label": "Primary Leak", "format": "text" },
+          "outOfStockRatePercent": { "label": "OOS %", "format": "number" },
+          "primaryEmail": { "label": "Public Email", "format": "text" },
+          "coldEmailHook": { "label": "Cold Email Hook", "format": "text" }
+        }
+      }
+    },
+    "revenue_leaks_and_stack": {
+      "title": "Revenue Leaks & Tech Stack",
+      "transformation": {
+        "fields": [
+          "domain",
+          "agencyPitchScore",
+          "isRunningPaidAds",
+          "hasEmailSms",
+          "hasSubscriptions",
+          "hasReviews",
+          "totalProductsSampled",
+          "outOfStockRatePercent",
+          "priceAvg",
+          "leakCodesSummary",
+          "detectedStackSummary"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "agencyPitchScore": { "label": "Score", "format": "number" },
+          "isRunningPaidAds": { "label": "Paid Ads?", "format": "boolean" },
+          "hasEmailSms": { "label": "Email/SMS?", "format": "boolean" },
+          "hasSubscriptions": { "label": "Subs?", "format": "boolean" },
+          "hasReviews": { "label": "Reviews?", "format": "boolean" },
+          "totalProductsSampled": { "label": "Products", "format": "number" },
+          "outOfStockRatePercent": { "label": "OOS %", "format": "number" },
+          "priceAvg": { "label": "Avg Price", "format": "number" },
+          "leakCodesSummary": { "label": "Detected Leaks", "format": "text" },
+          "detectedStackSummary": { "label": "Detected Stack", "format": "text" }
+        }
+      }
+    },
+    "hemp_and_compliance_signals": {
+      "title": "Hemp & Supplement COA Signals",
+      "transformation": {
+        "fields": [
+          "domain",
+          "brandName",
+          "inferredVertical",
+          "hasCoaHub",
+          "manualPdfCoaCount",
+          "usesLabPortalEmbed",
+          "hasAgeGate",
+          "hasFdaDisclaimer",
+          "coaHubUrl",
+          "coldEmailHook"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "brandName": { "label": "Brand", "format": "text" },
+          "inferredVertical": { "label": "Vertical", "format": "text" },
+          "hasCoaHub": { "label": "COA Hub?", "format": "boolean" },
+          "manualPdfCoaCount": { "label": "Raw PDF COAs", "format": "number" },
+          "usesLabPortalEmbed": { "label": "Lab Embed?", "format": "boolean" },
+          "hasAgeGate": { "label": "Age Gate?", "format": "boolean" },
+          "hasFdaDisclaimer": { "label": "FDA Disclaimer?", "format": "boolean" },
+          "coaHubUrl": { "label": "COA Hub URL", "format": "link" },
+          "coldEmailHook": { "label": "Outreach Hook", "format": "text" }
+        }
+      }
+    }
+  }
+}

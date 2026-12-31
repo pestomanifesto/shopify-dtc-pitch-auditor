@@ -1,0 +1,73 @@
+{
+  "title": "Shopify DTC & Hemp Brand Pitch Auditor Input",
+  "description": "Provide Shopify storefront domains or URLs to audit catalog out-of-stock rates, 35+ MarTech & ad-pixel stack tools, revenue leaks, hemp/supplement COA compliance gaps, public contacts, and evidence-grounded cold-email hooks.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Shopify Store Domains or URLs (Quick Start)",
+      "type": "array",
+      "description": "List of store domains or URLs to audit (e.g., allbirds.com, https://examplehempbrand.com). Bare hostnames are automatically normalized to https://.",
+      "editor": "stringList",
+      "prefill": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "stores": {
+      "title": "Structured Store Audit Batch (Clay / n8n / CRM Enrichment)",
+      "type": "array",
+      "description": "Optional batch of structured store records accepting { domain, brandName?, contactName?, crmRecordId?, inlineHtml?, inlineProductsJson?, inlineCoaHtml? }. Useful for Clay webhooks, CRM enrichment, and offline deterministic testing.",
+      "editor": "json",
+      "default": []
+    },
+    "demoInlineStoreAudit": {
+      "title": "Demo Store Pitch Audit Payload (1-Click Quick Test)",
+      "type": "object",
+      "description": "Prefilled realistic DTC Hemp/THCA Shopify store snapshot so you can click Start immediately and inspect a full revenue-leak & cold-email pitch output. Automatically ignored whenever domains or stores are provided.",
+      "editor": "json",
+      "prefill": {
+        "domain": "demo-peakhemp.example.com",
+        "brandName": "Peak Leaf Hemp Co.",
+        "inlineHtml": "<!doctype html><html lang=\"en\"><head><title>Peak Leaf Hemp Co. — THCA Flower & Gummies</title><meta name=\"description\" content=\"Lab-tested Farm Bill compliant THCA flower and hemp gummies shipped nationwide.\"><link rel=\"stylesheet\" href=\"https://cdn.shopify.com/s/files/1/0555/assets/theme.css\"><script>window.Shopify = { shop: 'peak-leaf-hemp.myshopify.com', currency: { active: 'USD' }, theme: { name: 'Dawn', id: 120001 } };</script><script src=\"https://connect.facebook.net/en_US/fbevents.js\"></script><script src=\"https://analytics.tiktok.com/i18n/pixel/events.js\"></script><script src=\"https://www.googletagmanager.com/gtag/js?id=G-DEMO1234\"></script></head><body><header><a href=\"/pages/lab-results\">Lab Results & COAs</a></header><main><h1>Small-Batch THCA Hemp Flower</h1><a href=\"https://cdn.shopify.com/s/files/1/0555/files/sour-diesel-coa-2026.pdf\">Sour Diesel COA PDF</a><a href=\"https://cdn.shopify.com/s/files/1/0555/files/blue-dream-coa-2026.pdf\">Blue Dream COA PDF</a></main><footer><p>Contact us at hello@peakleafhemp.example.com or (512) 555-0199</p><a href=\"https://instagram.com/peakleafhemp\">Instagram</a><p>Contains less than 0.3% Delta-9 THC in accordance with the 2018 Farm Bill. These statements have not been evaluated by the FDA.</p></footer></body></html>",
+        "inlineProductsJson": "{\"products\":[{\"id\":101,\"title\":\"Sour Diesel THCA Flower 3.5g\",\"handle\":\"sour-diesel-thca\",\"product_type\":\"THCA Flower\",\"vendor\":\"Peak Leaf Hemp\",\"tags\":[\"thca\",\"hemp\",\"flower\"],\"updated_at\":\"2026-12-20T14:00:00Z\",\"variants\":[{\"id\":1,\"title\":\"3.5g\",\"price\":\"42.00\",\"available\":true},{\"id\":2,\"title\":\"7g\",\"price\":\"78.00\",\"available\":false},{\"id\":3,\"title\":\"14g\",\"price\":\"140.00\",\"available\":false}]},{\"id\":102,\"title\":\"Blue Dream THCA Pre-Rolls 5-Pack\",\"handle\":\"blue-dream-prerolls\",\"product_type\":\"Pre-Rolls\",\"vendor\":\"Peak Leaf Hemp\",\"tags\":[\"thca\",\"hemp\",\"pre-roll\"],\"updated_at\":\"2026-12-18T10:00:00Z\",\"variants\":[{\"id\":4,\"title\":\"5-Pack\",\"price\":\"36.00\",\"available\":true},{\"id\":5,\"title\":\"10-Pack\",\"price\":\"65.00\",\"available\":false}]},{\"id\":103,\"title\":\"Full-Spectrum CBD Sleep Gummies\",\"handle\":\"cbd-sleep-gummies\",\"product_type\":\"Gummies\",\"vendor\":\"Peak Leaf Hemp\",\"tags\":[\"cbd\",\"gummies\",\"hemp\"],\"updated_at\":\"2026-12-15T09:00:00Z\",\"variants\":[{\"id\":6,\"title\":\"30ct\",\"price\":\"49.00\",\"available\":true},{\"id\":7,\"title\":\"60ct\",\"price\":\"88.00\",\"available\":false}]}]}"
+      }
+    },
+    "targetVertical": {
+      "title": "Vertical Focus (Scoring Emphasis)",
+      "type": "string",
+      "description": "Optionally emphasize scoring for a specific vertical (default 'all' adapts automatically to the detected vertical).",
+      "enum": [
+        "all",
+        "hemp_thca_cbd",
+        "supplements_wellness",
+        "cosmetics_beauty",
+        "food_beverage",
+        "pet_care",
+        "apparel",
+        "general_dtc"
+      ],
+      "default": "all"
+    },
+    "checkCoaPages": {
+      "title": "Probe COA / Lab Results Pages (Hemp & Supplement Brands)",
+      "type": "boolean",
+      "description": "When enabled, probes discovered COA / Lab Results pages (or standard /pages/coa, /pages/lab-results paths) on hemp/cannabis/supplement stores to count manual PDF COAs vs embedded lab portals.",
+      "default": true
+    },
+    "includeProductsSample": {
+      "title": "Include Sample Out-of-Stock Products",
+      "type": "boolean",
+      "description": "Include up to 10 concrete out-of-stock product titles/handles in each dataset row so sales reps can reference specific SKUs in outreach.",
+      "default": true
+    },
+    "requestTimeoutSeconds": {
+      "title": "HTTP Timeout per Request (Seconds)",
+      "type": "integer",
+      "description": "Maximum seconds to wait per storefront HTTP fetch before failing without billing.",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 60
+    }
+  }
+}
